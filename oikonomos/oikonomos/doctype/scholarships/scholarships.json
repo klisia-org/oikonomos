@@ -121,8 +121,9 @@
   {
    "default": "0",
    "fieldname": "min_credits_total",
-   "fieldtype": "Int",
-   "label": "Minimum Total Credits"
+   "fieldtype": "Float",
+   "label": "Minimum Total Credits",
+   "precision": "2"
   },
   {
    "fieldname": "column_break_grant",
@@ -142,8 +143,9 @@
    "default": "0",
    "description": "Minimum credit hours the student must enroll in each term to keep the award. 0 = no requirement.",
    "fieldname": "retain_min_credits_per_term",
-   "fieldtype": "Int",
-   "label": "Min Credits per Term"
+   "fieldtype": "Float",
+   "label": "Min Credits per Term",
+   "precision": "2"
   },
   {
    "default": "0",
@@ -154,7 +156,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-02-19 14:50:11.493023",
+ "modified": "2026-11-28 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Oikonomos",
  "name": "Scholarships",

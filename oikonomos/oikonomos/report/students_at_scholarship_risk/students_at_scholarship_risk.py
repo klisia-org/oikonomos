@@ -11,7 +11,8 @@ daily retention review's measures, but on demand and sortable for the registrar.
 import frappe
 from frappe import _
 from frappe.utils import flt
-from seminary.seminary.scholarship import _retention_term, _term_credits
+
+from oikonomos.financial.scholarship import _retention_term, _term_credits
 
 # Sentinel so a missing requirement never makes a student look "at risk".
 _SAFE = float("inf")
@@ -53,12 +54,12 @@ def execute(filters=None):
 			or frappe._dict()
 		)
 		min_gpa = flt(crit.retain_min_gpa or 0)
-		min_credits = int(crit.retain_min_credits_per_term or 0)
+		min_credits = flt(crit.retain_min_credits_per_term, 2)
 		current_gpa = flt(frappe.db.get_value("Program Enrollment", a.program_enrollment, "current_gpa"))
 		current_credits = _term_credits(a.program_enrollment, term)
 
 		gpa_gap = round(current_gpa - min_gpa, 2) if min_gpa else None
-		credits_gap = (current_credits - min_credits) if min_credits else None
+		credits_gap = flt(current_credits - min_credits, 2) if min_credits else None
 
 		# Proportional shortfall (gap as a fraction of the requirement) makes GPA and
 		# credits comparable for ranking; smallest (most negative) = most at risk.
@@ -143,19 +144,22 @@ def execute(filters=None):
 		{
 			"label": _("Credits / Term"),
 			"fieldname": "current_credits",
-			"fieldtype": "Int",
+			"fieldtype": "Float",
+			"precision": 2,
 			"width": 110,
 		},
 		{
 			"label": _("Min Credits"),
 			"fieldname": "min_credits",
-			"fieldtype": "Int",
+			"fieldtype": "Float",
+			"precision": 2,
 			"width": 100,
 		},
 		{
 			"label": _("Credits Gap"),
 			"fieldname": "credits_gap",
-			"fieldtype": "Int",
+			"fieldtype": "Float",
+			"precision": 2,
 			"width": 100,
 		},
 		{

@@ -164,7 +164,7 @@ def _student_active_enrollments(student):
 
 
 @frappe.whitelist()
-def get_student_scholarship(student):
+def get_student_scholarship(student: str):
 	"""The student's current award(s) with retention info, for the Fees page.
 
 	Each award carries its retention thresholds (min GPA / min credits per term)
@@ -197,7 +197,7 @@ def get_student_scholarship(student):
 			)
 			or frappe._dict()
 		)
-		a["retain_min_credits_per_term"] = int(crit.retain_min_credits_per_term or 0)
+		a["retain_min_credits_per_term"] = flt(crit.retain_min_credits_per_term, 2)
 		a["retain_min_gpa"] = flt(crit.retain_min_gpa or 0)
 		a["current_gpa"] = flt(frappe.db.get_value("Program Enrollment", a.program_enrollment, "current_gpa"))
 		a["current_term_credits"] = _term_credits(a.program_enrollment, term)
@@ -296,10 +296,10 @@ def _check_granting_criteria(program_enrollment, scholarship):
 	fails = []
 	if crit.min_gpa and flt(pe.current_gpa) < flt(crit.min_gpa):
 		fails.append(_("Minimum GPA {0} required (current {1}).").format(crit.min_gpa, flt(pe.current_gpa)))
-	if crit.min_credits_total and int(pe.totalcredits or 0) < int(crit.min_credits_total):
+	if crit.min_credits_total and flt(pe.totalcredits, 2) < flt(crit.min_credits_total, 2):
 		fails.append(
 			_("Minimum {0} total credits required (current {1}).").format(
-				crit.min_credits_total, int(pe.totalcredits or 0)
+				_credits_text(crit.min_credits_total), _credits_text(pe.totalcredits)
 			)
 		)
 	return fails
@@ -403,7 +403,12 @@ def _term_credits(program_enrollment, academic_term):
         """,
 		(program_enrollment, academic_term),
 	)
-	return int(val[0][0]) if val else 0
+	return flt(val[0][0], 2) if val else 0.0
+
+
+def _credits_text(value):
+	"""Credits are fractional (seminary decisions/123): 3 reads as 3, 1.5 as 1.5."""
+	return f"{flt(value, 2):.2f}".rstrip("0").rstrip(".")
 
 
 def _notify_registrars(award, message):
@@ -469,12 +474,14 @@ def review_scholarship_retention(review_date=None):
 		)
 		reasons = []
 
-		min_credits = int(crit.retain_min_credits_per_term or 0)
+		min_credits = flt(crit.retain_min_credits_per_term, 2)
 		if min_credits and term:
 			credits = _term_credits(a.program_enrollment, term)
 			if credits < min_credits:
 				reasons.append(
-					_("Enrolled in {0} credits this term; {1} required.").format(credits, min_credits)
+					_("Enrolled in {0} credits this term; {1} required.").format(
+						_credits_text(credits), _credits_text(min_credits)
+					)
 				)
 
 		min_gpa = flt(crit.retain_min_gpa)
