@@ -120,9 +120,17 @@ class StudentBalance(Document):
 			else flt(self.net_outstanding)
 		)
 
-		# The gateway calls this as the payer, who cannot read the receivable
-		# account ERPNext checks in get_party_account; the money is already
-		# confirmed, so the posting is the system's, not the student's
+		# The gateway calls this as the payer (or Guest, for a webhook), who
+		# cannot read the receivable account. ERPNext's
+		# party.check_account_permission, reached from get_party_account here
+		# and from Payment Entry.validate -> set_liability_account (when the
+		# company books advances separately), throws PermissionError with no
+		# flag to skip
+		# it (frappe.flags.ignore_account_permission covers only the balance
+		# lookups in accounts/utils.py). ERPNext's own
+		# PaymentRequest.set_as_paid wraps this posting in run_as_administrator
+		# for the same reason. The money is already confirmed, so the posting
+		# is the system's, not the student's
 		user = frappe.session.user
 		frappe.set_user("Administrator")
 		try:
@@ -261,17 +269,29 @@ class StudentBalance(Document):
 # Whitelisted methods for Desk
 # ---------------------------------------------------------------------------
 
+# The roles with write on Student Balance (its DocPerms). Students hold read only,
+# so the two Desk actions below check the role first, then write on the document
+# itself (which also runs the student row rule).
+ACCOUNTING_ROLES = ("Accounts User", "Accounts Manager", "System Manager")
 
-@frappe.whitelist()
-def refresh_from_sales_invoices(student_balance):
+
+def _require_balance_access(student_balance):
+	"""The caller may post against this balance: an accounting role, and write
+	permission on the document. Returns the loaded document."""
+	frappe.only_for(ACCOUNTING_ROLES)
+	sb = frappe.get_doc("Student Balance", student_balance)
+	sb.check_permission("write")
+	return sb
+
+
+def _refresh_from_sales_invoices(sb):
 	"""Rebuild the child table from current Sales Invoice state.
 
 	Clears all child rows and re-queries Sales Invoices for the student
 	where customer = balance's customer, including credit notes. Used to
-	recover from data drift.
+	recover from data drift. Internal: the Desk wrapper below and the
+	refresh_student_balances patch call it.
 	"""
-	sb = frappe.get_doc("Student Balance", student_balance)
-
 	if not sb.is_open:
 		frappe.throw(_("Can only refresh an open Student Balance."))
 
@@ -327,14 +347,21 @@ def refresh_from_sales_invoices(student_balance):
 	return {"invoices": len(sb.invoices), "net_outstanding": sb.net_outstanding}
 
 
-@frappe.whitelist()
-def record_payment(student_balance, amount, mode_of_payment=None):
+@frappe.whitelist(methods=["POST"])
+def refresh_from_sales_invoices(student_balance: str):
+	"""Desk: rebuild an open balance's invoice rows from the Sales Invoices."""
+	sb = _require_balance_access(student_balance)
+	return _refresh_from_sales_invoices(sb)
+
+
+@frappe.whitelist(methods=["POST"])
+def record_payment(student_balance: str, amount: float | str, mode_of_payment: str | None = None):
 	"""Record a payment against a Student Balance from Desk.
 
 	Creates a Payment Entry, refreshes outstanding, and closes/rotates the
 	balance as needed.
 	"""
-	sb = frappe.get_doc("Student Balance", student_balance)
+	sb = _require_balance_access(student_balance)
 
 	if not sb.is_open:
 		frappe.throw(_("This Student Balance is already closed."))

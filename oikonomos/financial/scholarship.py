@@ -20,6 +20,7 @@ import frappe
 from frappe import _
 from frappe.utils import flt, getdate, today
 from seminary.seminary.academic_standing import check_academic_progress, get_academic_progress
+from seminary.seminary.guards import require_own_enrollment, require_own_student
 
 # Scholarship Award workflow primitives (canonical copies for the billing engine
 # live in oikonomos's scholarship_award.py controller).
@@ -172,6 +173,7 @@ def get_student_scholarship(student: str):
 	plus the student's current GPA and current-term credits, so the portal can
 	show what's needed to keep the award and how the student is tracking. Returns
 	a list (the existing Fees.vue shape reads ``[0]``)."""
+	require_own_student(student)
 	awards = frappe.get_all(
 		"Scholarship Award",
 		filters={"student": student, "workflow_state": ACTIVE_STATE},
@@ -207,13 +209,14 @@ def get_student_scholarship(student: str):
 
 
 @frappe.whitelist()
-def get_available_scholarships(student):
+def get_available_scholarships(student: str):
 	"""Scholarships the student could apply for on the portal. Double-gated: the
 	global Seminary Settings toggle AND the template's own ``show_on_portal`` must
 	both be on, the template must be open (budget/slots), the student must have an
 	active enrollment in the template's program, and not already hold/await an award
 	on that enrollment.
 	"""
+	require_own_student(student)
 	if not frappe.db.get_single_value("Seminary Settings", "allow_portal_scholarship"):
 		return []
 
@@ -293,10 +296,13 @@ def _check_granting_criteria(program_enrollment, scholarship):
 
 
 @frappe.whitelist()
-def apply_for_scholarship(program_enrollment, scholarship, comment=None):
+def apply_for_scholarship(program_enrollment: str, scholarship: str, comment: str | None = None):
 	"""Student-facing: create a Scholarship Award request (Draft → Submitted).
 	Enforces both portal gates, availability, the one-award-per-enrollment rule,
-	and basic granting criteria."""
+	and basic granting criteria. The award is inserted by the system on the
+	student's behalf (students hold no create on Scholarship Award), so the
+	caller must own the enrollment."""
+	require_own_enrollment(program_enrollment)
 	if not frappe.db.get_single_value("Seminary Settings", "allow_portal_scholarship"):
 		frappe.throw(_("Scholarship applications are not enabled."))
 
@@ -345,7 +351,7 @@ def apply_for_scholarship(program_enrollment, scholarship, comment=None):
 	# Insert in the default Draft state, then advance to Submitted via db_set —
 	# the system files the request on the student's behalf, bypassing
 	# apply_workflow's per-user transition gate (ADR 013 system-driven pattern).
-	award.insert()
+	award.insert(ignore_permissions=True)
 	award.db_set("workflow_state", "Submitted")
 	return award.name
 

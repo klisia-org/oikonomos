@@ -39,6 +39,16 @@ def _empty_invoice_result(reason=""):
 	return {"created": 0, "skipped": 0, "failed": 0, "reason": reason}
 
 
+# Who may run a generator by hand. The scheduler and the readmission hook call
+# the internal `_generate_*` functions directly, so the gate sits only on the
+# whitelisted wrappers and never on the automated path.
+BILLING_ROLES = ("Registrar", "Seminary Manager", "System Manager")
+
+
+def _require_billing_role():
+	frappe.only_for(BILLING_ROLES)
+
+
 def _create_trigger_invoice(row, tag, ctx, counts, summary=""):
 	# Safety net: an SI with this tag already exists — partial prior run or flag cleared.
 	if frappe.db.exists("Sales Invoice", {"seminary_trigger": tag, "docstatus": ["<", 2]}):
@@ -88,8 +98,7 @@ def _create_trigger_invoice(row, tag, ctx, counts, summary=""):
 		frappe.log_error(frappe.get_traceback(), f"seminary billing tag {tag}")
 
 
-@frappe.whitelist()
-def generate_nat_invoices(academic_term):
+def _generate_nat_invoices(academic_term):
 	"""Generate 'New Academic Term' Sales Invoices for the given term.
 
 	Idempotent: fast-path exits if the term's invoiced_nat_on flag is set;
@@ -135,8 +144,7 @@ def generate_nat_invoices(academic_term):
 	return counts
 
 
-@frappe.whitelist()
-def generate_nay_invoices(academic_year):
+def _generate_nay_invoices(academic_year):
 	"""Generate 'New Academic Year' Sales Invoices for the given year.
 
 	Idempotent via invoiced_nay_on flag + seminary_trigger safety net."""
@@ -180,8 +188,7 @@ def generate_nay_invoices(academic_year):
 	return counts
 
 
-@frappe.whitelist()
-def generate_readmission_invoice(program_enrollment, fee_category, as_of=None):
+def _generate_readmission_invoice(program_enrollment, fee_category, as_of=None):
 	"""Bill a one-off readmission fee for a Program Enrollment returning from
 	leave, reusing the standard trigger-invoice pipeline. Idempotent per
 	(PE, date, payer) via the seminary_trigger tag."""
@@ -269,8 +276,7 @@ def _ensure_applicant_customer(applicant):
 	return customer.name
 
 
-@frappe.whitelist()
-def generate_monthly_invoices(as_of=None):
+def _generate_monthly_invoices(as_of=None):
 	"""Generate 'Monthly' Sales Invoices on the 1st of the month for every
 	active Program Enrollment whose linked Fee Categories use fc_event='Monthly'.
 
@@ -349,17 +355,49 @@ def generate_monthly_invoices(as_of=None):
 	return counts
 
 
-@frappe.whitelist()
+# Whitelisted wrappers (Desk / API). Each one checks the role, then runs the
+# internal generator; nothing else is whitelisted in this module.
+
+
+@frappe.whitelist(methods=["POST"])
+def generate_nat_invoices(academic_term: str):
+	"""Generate 'New Academic Term' Sales Invoices for the given term."""
+	_require_billing_role()
+	return _generate_nat_invoices(academic_term)
+
+
+@frappe.whitelist(methods=["POST"])
+def generate_nay_invoices(academic_year: str):
+	"""Generate 'New Academic Year' Sales Invoices for the given year."""
+	_require_billing_role()
+	return _generate_nay_invoices(academic_year)
+
+
+@frappe.whitelist(methods=["POST"])
+def generate_readmission_invoice(program_enrollment: str, fee_category: str, as_of: str | None = None):
+	"""Bill a one-off readmission fee for a Program Enrollment."""
+	_require_billing_role()
+	return _generate_readmission_invoice(program_enrollment, fee_category, as_of)
+
+
+@frappe.whitelist(methods=["POST"])
+def generate_monthly_invoices(as_of: str | None = None):
+	"""Generate the 'Monthly' Sales Invoices for the month of `as_of`."""
+	_require_billing_role()
+	return _generate_monthly_invoices(as_of)
+
+
+@frappe.whitelist(methods=["POST"])
 def regenerate_current_term_invoices():
 	"""Manual recovery: clear invoiced_nat_on on the current Academic Term and
 	re-run the NAT generator. Safety-net seminary_trigger check still prevents
 	duplicates for invoices that already exist."""
-	frappe.only_for(["Registrar", "Seminary Manager", "System Manager"])
+	_require_billing_role()
 	current = frappe.db.get_value("Academic Term", {"iscurrent_acterm": 1}, "name")
 	if not current:
 		frappe.throw(_("No current Academic Term set."))
 	frappe.db.set_value("Academic Term", current, "invoiced_nat_on", None)
-	return generate_nat_invoices(current)
+	return _generate_nat_invoices(current)
 
 
 # Daily billing automation
@@ -379,7 +417,7 @@ def _run_nat_for_due_terms(today):
 		pluck="name",
 	)
 	for term in due:
-		generate_nat_invoices(term)
+		_generate_nat_invoices(term)
 
 
 def _run_nay_for_due_years(today):
@@ -392,7 +430,7 @@ def _run_nay_for_due_years(today):
 		pluck="name",
 	)
 	for year in due:
-		generate_nay_invoices(year)
+		_generate_nay_invoices(year)
 
 
 def run_billing_automation(today=None):
@@ -405,7 +443,7 @@ def run_billing_automation(today=None):
 	_run_nat_for_due_terms(today)
 	_run_nay_for_due_years(today)
 	if today.day == 1:
-		generate_monthly_invoices(today)
+		_generate_monthly_invoices(today)
 
 
 def _month_year(d, lang):

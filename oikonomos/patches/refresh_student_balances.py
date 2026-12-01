@@ -13,7 +13,7 @@ import frappe
 
 def execute():
 	from oikonomos.oikonomos.doctype.student_balance.student_balance import (
-		refresh_from_sales_invoices,
+		_refresh_from_sales_invoices,
 	)
 
 	open_balances = frappe.get_all(
@@ -26,7 +26,7 @@ def execute():
 	refreshed = 0
 	for sb_name in open_balances:
 		try:
-			result = refresh_from_sales_invoices(sb_name)
+			result = _refresh_from_sales_invoices(frappe.get_doc("Student Balance", sb_name))
 			refreshed += 1
 			print(f"  {sb_name}: {result['invoices']} invoices, net outstanding {result['net_outstanding']}")
 		except Exception as e:
