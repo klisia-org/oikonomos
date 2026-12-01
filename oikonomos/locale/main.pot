@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Oikonomos VERSION\n"
 "Report-Msgid-Bugs-To: support@seminaryerp.org\n"
-"POT-Creation-Date: 2026-11-27 10:35-0609\n"
-"PO-Revision-Date: 2026-11-27 10:35-0609\n"
+"POT-Creation-Date: 2026-11-30 19:57-0609\n"
+"PO-Revision-Date: 2026-11-30 19:57-0609\n"
 "Last-Translator: support@seminaryerp.org\n"
 "Language-Team: support@seminaryerp.org\n"
 "MIME-Version: 1.0\n"
@@ -24,7 +24,7 @@ msgstr ""
 msgid "% Paid"
 msgstr ""
 
-#: oikonomos/financial/application.py:136
+#: oikonomos/financial/application.py:138
 #, python-brace-format, python-format
 msgid "({0}% off: {1})"
 msgstr ""
@@ -91,7 +91,7 @@ msgid "Active Scholarships (all types)"
 msgstr ""
 
 #. Name of a role
-#: oikonomos/oikonomos/doctype/scholarships/scholarships.json:184
+#: oikonomos/oikonomos/doctype/scholarships/scholarships.json:186
 msgid "Administrator"
 msgstr ""
 
@@ -139,17 +139,17 @@ msgstr ""
 msgid "Application Payment for {0}"
 msgstr ""
 
-#: oikonomos/financial/application.py:145
+#: oikonomos/financial/application.py:147
 #, python-brace-format
 msgid "Application fee for program {0}"
 msgstr ""
 
-#: oikonomos/financial/application.py:247
+#: oikonomos/financial/application.py:249
 #, python-brace-format
 msgid "Application fee waiver ({0}%): {1}"
 msgstr ""
 
-#: oikonomos/financial/application.py:119
+#: oikonomos/financial/application.py:121
 #, python-brace-format
 msgid "Application — {0}"
 msgstr ""
@@ -291,11 +291,11 @@ msgstr ""
 msgid "Created {0}, skipped {1}."
 msgstr ""
 
-#: oikonomos/oikonomos/report/students_at_scholarship_risk/students_at_scholarship_risk.py:144
+#: oikonomos/oikonomos/report/students_at_scholarship_risk/students_at_scholarship_risk.py:149
 msgid "Credits / Term"
 msgstr ""
 
-#: oikonomos/oikonomos/report/students_at_scholarship_risk/students_at_scholarship_risk.py:156
+#: oikonomos/oikonomos/report/students_at_scholarship_risk/students_at_scholarship_risk.py:163
 msgid "Credits Gap"
 msgstr ""
 
@@ -315,7 +315,7 @@ msgstr ""
 msgid "Currency"
 msgstr ""
 
-#: oikonomos/oikonomos/report/students_at_scholarship_risk/students_at_scholarship_risk.py:123
+#: oikonomos/oikonomos/report/students_at_scholarship_risk/students_at_scholarship_risk.py:128
 msgid "Current GPA"
 msgstr ""
 
@@ -335,7 +335,7 @@ msgstr ""
 msgid "Customer Group {0} does not exist; set a valid Customer Group on the applicant before submitting."
 msgstr ""
 
-#: oikonomos/financial/application.py:76
+#: oikonomos/financial/application.py:78
 #, python-brace-format
 msgid "Customer Group {0} has no default Price List; cannot price the Application fee."
 msgstr ""
@@ -423,7 +423,7 @@ msgstr ""
 msgid "Employee"
 msgstr ""
 
-#: oikonomos/financial/scholarship.py:489
+#: oikonomos/financial/scholarship.py:453
 #, python-brace-format
 msgid "Employee {0} is {1} (not Active)."
 msgstr ""
@@ -432,11 +432,6 @@ msgstr ""
 #. Payment'
 #: oikonomos/oikonomos/doctype/instructor_log_payment/instructor_log_payment.json:47
 msgid "End"
-msgstr ""
-
-#: oikonomos/financial/scholarship.py:477
-#, python-brace-format
-msgid "Enrolled in {0} credits this term; {1} required."
 msgstr ""
 
 #. Label of the pep_event (Data) field in DocType 'pgm_enroll_payers'
@@ -511,13 +506,8 @@ msgstr ""
 msgid "Funding"
 msgstr ""
 
-#: oikonomos/oikonomos/report/students_at_scholarship_risk/students_at_scholarship_risk.py:137
+#: oikonomos/oikonomos/report/students_at_scholarship_risk/students_at_scholarship_risk.py:142
 msgid "GPA Gap"
-msgstr ""
-
-#: oikonomos/financial/scholarship.py:484
-#, python-brace-format
-msgid "GPA {0} below the {1} required."
 msgstr ""
 
 #: oikonomos/oikonomos/report/scholarship_budget_vs_given/scholarship_budget_vs_given.py:125
@@ -714,22 +704,22 @@ msgstr ""
 msgid "Merit"
 msgstr ""
 
-#: oikonomos/oikonomos/report/students_at_scholarship_risk/students_at_scholarship_risk.py:150
+#: oikonomos/oikonomos/report/students_at_scholarship_risk/students_at_scholarship_risk.py:156
 msgid "Min Credits"
 msgstr ""
 
-#. Label of the retain_min_credits_per_term (Int) field in DocType
+#. Label of the retain_min_credits_per_term (Float) field in DocType
 #. 'Scholarships'
-#: oikonomos/oikonomos/doctype/scholarships/scholarships.json:146
+#: oikonomos/oikonomos/doctype/scholarships/scholarships.json:147
 msgid "Min Credits per Term"
 msgstr ""
 
-#: oikonomos/oikonomos/report/students_at_scholarship_risk/students_at_scholarship_risk.py:130
+#: oikonomos/oikonomos/report/students_at_scholarship_risk/students_at_scholarship_risk.py:135
 msgid "Min GPA"
 msgstr ""
 
 #. Label of the retain_min_gpa (Float) field in DocType 'Scholarships'
-#: oikonomos/oikonomos/doctype/scholarships/scholarships.json:152
+#: oikonomos/oikonomos/doctype/scholarships/scholarships.json:154
 msgid "Min GPA to Retain"
 msgstr ""
 
@@ -738,25 +728,15 @@ msgstr ""
 msgid "Minimum GPA"
 msgstr ""
 
-#: oikonomos/financial/scholarship.py:298
-#, python-brace-format
-msgid "Minimum GPA {0} required (current {1})."
-msgstr ""
-
-#. Label of the min_credits_total (Int) field in DocType 'Scholarships'
+#. Label of the min_credits_total (Float) field in DocType 'Scholarships'
 #: oikonomos/oikonomos/doctype/scholarships/scholarships.json:125
 msgid "Minimum Total Credits"
 msgstr ""
 
-#. Description of the 'Min Credits per Term' (Int) field in DocType
+#. Description of the 'Min Credits per Term' (Float) field in DocType
 #. 'Scholarships'
-#: oikonomos/oikonomos/doctype/scholarships/scholarships.json:143
+#: oikonomos/oikonomos/doctype/scholarships/scholarships.json:144
 msgid "Minimum credit hours the student must enroll in each term to keep the award. 0 = no requirement."
-msgstr ""
-
-#: oikonomos/financial/scholarship.py:301
-#, python-brace-format
-msgid "Minimum {0} total credits required (current {1})."
 msgstr ""
 
 #: oikonomos/install.py:77
@@ -781,7 +761,7 @@ msgstr ""
 
 #. Label of the category_name (Data) field in DocType 'Fee Category'
 #: oikonomos/oikonomos/doctype/fee_category/fee_category.json:33
-#: oikonomos/oikonomos/report/students_at_scholarship_risk/students_at_scholarship_risk.py:103
+#: oikonomos/oikonomos/report/students_at_scholarship_risk/students_at_scholarship_risk.py:108
 msgid "Name"
 msgstr ""
 
@@ -1078,7 +1058,7 @@ msgstr ""
 #: oikonomos/oikonomos/doctype/scholarships/scholarships.json:54
 #: oikonomos/oikonomos/report/cei_marked_paid_without_payment/cei_marked_paid_without_payment.js:24
 #: oikonomos/oikonomos/report/cei_marked_paid_without_payment/cei_marked_paid_without_payment.py:66
-#: oikonomos/oikonomos/report/students_at_scholarship_risk/students_at_scholarship_risk.py:109
+#: oikonomos/oikonomos/report/students_at_scholarship_risk/students_at_scholarship_risk.py:114
 msgid "Program"
 msgstr ""
 
@@ -1101,7 +1081,7 @@ msgstr ""
 msgid "Program Enrollment Invoices Created"
 msgstr ""
 
-#: oikonomos/financial/scholarship.py:332
+#: oikonomos/financial/scholarship.py:319
 msgid "Program Enrollment is not active."
 msgstr ""
 
@@ -1193,7 +1173,7 @@ msgstr ""
 
 #. Name of a role
 #: oikonomos/oikonomos/doctype/scholarship_award/scholarship_award.json:203
-#: oikonomos/oikonomos/doctype/scholarships/scholarships.json:206
+#: oikonomos/oikonomos/doctype/scholarships/scholarships.json:208
 msgid "Registrar"
 msgstr ""
 
@@ -1222,20 +1202,20 @@ msgid "Required when you change payer shares. Auto-cleared after save — enter 
 msgstr ""
 
 #. Label of the notes (Text) field in DocType 'Scholarships'
-#: oikonomos/oikonomos/doctype/scholarships/scholarships.json:134
+#: oikonomos/oikonomos/doctype/scholarships/scholarships.json:135
 msgid "Requirements / Notes"
 msgstr ""
 
 #. Label of the retention_section (Section Break) field in DocType 'Scholarship
 #. Award'
 #: oikonomos/oikonomos/doctype/scholarship_award/scholarship_award.json:122
-#: oikonomos/oikonomos/report/students_at_scholarship_risk/students_at_scholarship_risk.py:162
+#: oikonomos/oikonomos/report/students_at_scholarship_risk/students_at_scholarship_risk.py:170
 msgid "Retention"
 msgstr ""
 
 #. Label of the retention_section (Section Break) field in DocType
 #. 'Scholarships'
-#: oikonomos/oikonomos/doctype/scholarships/scholarships.json:139
+#: oikonomos/oikonomos/doctype/scholarships/scholarships.json:140
 msgid "Retention Criteria"
 msgstr ""
 
@@ -1250,7 +1230,7 @@ msgstr ""
 msgid "Retention Status"
 msgstr ""
 
-#: oikonomos/financial/scholarship.py:508
+#: oikonomos/financial/scholarship.py:472
 #, python-brace-format
 msgid "Retention at risk: {0}"
 msgstr ""
@@ -1297,7 +1277,7 @@ msgstr ""
 #. Label of the scholarship (Data) field in DocType 'Scholarships'
 #: oikonomos/oikonomos/doctype/scholarship_award/scholarship_award.json:38
 #: oikonomos/oikonomos/doctype/scholarships/scholarships.json:37
-#: oikonomos/oikonomos/report/students_at_scholarship_risk/students_at_scholarship_risk.py:116
+#: oikonomos/oikonomos/report/students_at_scholarship_risk/students_at_scholarship_risk.py:121
 msgid "Scholarship"
 msgstr ""
 
@@ -1338,11 +1318,11 @@ msgstr ""
 msgid "Scholarship Sales Invoices"
 msgstr ""
 
-#: oikonomos/financial/scholarship.py:314
+#: oikonomos/financial/scholarship.py:301
 msgid "Scholarship applications are not enabled."
 msgstr ""
 
-#: oikonomos/financial/scholarship.py:424
+#: oikonomos/financial/scholarship.py:393
 #, python-brace-format
 msgid "Scholarship at risk: {0}"
 msgstr ""
@@ -1352,7 +1332,7 @@ msgstr ""
 msgid "Scholarship granted to a specific student for a specific program enrollment, with its own effective dates and discount terms. Use it to award financial aid, track its review and retention status, and apply the discount to the student's fees."
 msgstr ""
 
-#: oikonomos/financial/scholarship.py:125
+#: oikonomos/financial/scholarship.py:126
 #, python-brace-format
 msgid "Scholarship {0} not found."
 msgstr ""
@@ -1362,7 +1342,7 @@ msgstr ""
 #. Label of a Card Break in the Student Billing Workspace
 #. Label of a Link in the Student Billing Workspace
 #. Label of a shortcut in the Student Billing Workspace
-#: oikonomos/oikonomos/doctype/scholarships/scholarships.json:160
+#: oikonomos/oikonomos/doctype/scholarships/scholarships.json:162
 #: oikonomos/oikonomos/sidebar/student_scholarships/student_scholarships.json:14
 #: oikonomos/oikonomos/workspace/student_billing/student_billing.json:70
 msgid "Scholarships"
@@ -1380,7 +1360,7 @@ msgstr ""
 #: oikonomos/oikonomos/doctype/payers_fee_category_pe/payers_fee_category_pe.json:128
 #: oikonomos/oikonomos/doctype/program_fees/program_fees.json:78
 #: oikonomos/oikonomos/doctype/scholarship_award/scholarship_award.json:191
-#: oikonomos/oikonomos/doctype/scholarships/scholarships.json:196
+#: oikonomos/oikonomos/doctype/scholarships/scholarships.json:198
 msgid "Seminary Manager"
 msgstr ""
 
@@ -1452,7 +1432,7 @@ msgstr ""
 #: oikonomos/oikonomos/doctype/student_balance/student_balance.json:46
 #: oikonomos/oikonomos/doctype/student_balance/student_balance.json:218
 #: oikonomos/oikonomos/report/cei_marked_paid_without_payment/cei_marked_paid_without_payment.py:53
-#: oikonomos/oikonomos/report/students_at_scholarship_risk/students_at_scholarship_risk.py:96
+#: oikonomos/oikonomos/report/students_at_scholarship_risk/students_at_scholarship_risk.py:101
 msgid "Student"
 msgstr ""
 
@@ -1552,7 +1532,7 @@ msgstr ""
 
 #. Name of a role
 #: oikonomos/oikonomos/doctype/payers_fee_category_pe/payers_fee_category_pe.json:116
-#: oikonomos/oikonomos/doctype/scholarships/scholarships.json:172
+#: oikonomos/oikonomos/doctype/scholarships/scholarships.json:174
 #: oikonomos/oikonomos/doctype/student_balance/student_balance.json:190
 #: oikonomos/oikonomos/doctype/trigger_fee_events/trigger_fee_events.json:69
 msgid "System Manager"
@@ -1575,15 +1555,15 @@ msgstr ""
 msgid "This invoice has already been paid."
 msgstr ""
 
-#: oikonomos/financial/scholarship.py:334
+#: oikonomos/financial/scholarship.py:321
 msgid "This scholarship does not apply to your program."
 msgstr ""
 
-#: oikonomos/financial/scholarship.py:346
+#: oikonomos/financial/scholarship.py:333
 msgid "This scholarship has no remaining budget or slots."
 msgstr ""
 
-#: oikonomos/financial/scholarship.py:323
+#: oikonomos/financial/scholarship.py:310
 msgid "This scholarship is not available for application."
 msgstr ""
 
@@ -1673,7 +1653,7 @@ msgstr ""
 msgid "Workflow State"
 msgstr ""
 
-#: oikonomos/financial/scholarship.py:343
+#: oikonomos/financial/scholarship.py:330
 msgid "You already have an active or pending scholarship on this enrollment."
 msgstr ""
 
@@ -1681,7 +1661,7 @@ msgstr ""
 msgid "You do not have permission to pay this invoice."
 msgstr ""
 
-#: oikonomos/financial/scholarship.py:350
+#: oikonomos/financial/scholarship.py:337
 #, python-brace-format
 msgid "You do not meet the requirements: {0}"
 msgstr ""

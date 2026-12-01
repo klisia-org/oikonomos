@@ -3,7 +3,7 @@
 """Students at Scholarship Risk.
 
 Lists active Scholarship Awards against their retention criteria — current GPA
-and current-term credits versus the scholarship's required minimums — ranked so
+and current-term credits (from seminary's academic progress) versus the scholarship's required minimums — ranked so
 the students furthest below a threshold (proportionally) appear first. Mirrors the
 daily retention review's measures, but on demand and sortable for the registrar.
 """
@@ -11,8 +11,9 @@ daily retention review's measures, but on demand and sortable for the registrar.
 import frappe
 from frappe import _
 from frappe.utils import flt
+from seminary.seminary.academic_standing import get_academic_progress
 
-from oikonomos.financial.scholarship import _retention_term, _term_credits
+from oikonomos.financial.scholarship import _retention_term
 
 # Sentinel so a missing requirement never makes a student look "at risk".
 _SAFE = float("inf")
@@ -55,8 +56,11 @@ def execute(filters=None):
 		)
 		min_gpa = flt(crit.retain_min_gpa or 0)
 		min_credits = flt(crit.retain_min_credits_per_term, 2)
-		current_gpa = flt(frappe.db.get_value("Program Enrollment", a.program_enrollment, "current_gpa"))
-		current_credits = _term_credits(a.program_enrollment, term)
+		# Seminary's figures (decisions/125 §5): enrolled credits while the term is open,
+		# earned once it closes.
+		progress = get_academic_progress(a.program_enrollment, term) if a.program_enrollment else {}
+		current_gpa = flt(progress.get("cumulative_gpa"))
+		current_credits = flt(progress.get("credits_this_term"), 2) if term else 0
 
 		gpa_gap = round(current_gpa - min_gpa, 2) if min_gpa else None
 		credits_gap = flt(current_credits - min_credits, 2) if min_credits else None
