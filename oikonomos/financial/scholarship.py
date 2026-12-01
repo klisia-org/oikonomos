@@ -19,6 +19,7 @@ scheduler task.
 import frappe
 from frappe import _
 from frappe.utils import flt, getdate, today
+from seminary.seminary.academic_standing import check_academic_progress, get_academic_progress
 
 # Scholarship Award workflow primitives (canonical copies for the billing engine
 # live in oikonomos's scholarship_award.py controller).
@@ -199,8 +200,9 @@ def get_student_scholarship(student: str):
 		)
 		a["retain_min_credits_per_term"] = flt(crit.retain_min_credits_per_term, 2)
 		a["retain_min_gpa"] = flt(crit.retain_min_gpa or 0)
-		a["current_gpa"] = flt(frappe.db.get_value("Program Enrollment", a.program_enrollment, "current_gpa"))
-		a["current_term_credits"] = _term_credits(a.program_enrollment, term)
+		progress = get_academic_progress(a.program_enrollment, term) if a.program_enrollment else {}
+		a["current_gpa"] = flt(progress.get("cumulative_gpa"))
+		a["current_term_credits"] = flt(progress.get("credits_this_term"), 2) if term else 0
 	return awards
 
 
@@ -282,27 +284,12 @@ def _check_granting_criteria(program_enrollment, scholarship):
 	"""Best-effort eligibility check against the template's granting criteria.
 	Returns a list of human-readable failures (empty = eligible)."""
 	crit = frappe.db.get_value("Scholarships", scholarship, ["min_gpa", "min_credits_total"], as_dict=True)
-	if not crit:
+	if not crit or not program_enrollment:
 		return []
-	pe = (
-		frappe.db.get_value(
-			"Program Enrollment",
-			program_enrollment,
-			["current_gpa", "totalcredits"],
-			as_dict=True,
-		)
-		or frappe._dict()
-	)
-	fails = []
-	if crit.min_gpa and flt(pe.current_gpa) < flt(crit.min_gpa):
-		fails.append(_("Minimum GPA {0} required (current {1}).").format(crit.min_gpa, flt(pe.current_gpa)))
-	if crit.min_credits_total and flt(pe.totalcredits, 2) < flt(crit.min_credits_total, 2):
-		fails.append(
-			_("Minimum {0} total credits required (current {1}).").format(
-				_credits_text(crit.min_credits_total), _credits_text(pe.totalcredits)
-			)
-		)
-	return fails
+	# Seminary checks the template's thresholds (seminary decisions/125 §6).
+	return check_academic_progress(
+		program_enrollment, min_gpa=crit.min_gpa, min_credits_total=crit.min_credits_total
+	)["reasons"]
 
 
 @frappe.whitelist()
@@ -388,29 +375,6 @@ def _retention_term():
 	return recent[0] if recent else None
 
 
-def _term_credits(program_enrollment, academic_term):
-	"""Credit hours the student is currently enrolled in for the term (active,
-	non-withdrawn course enrollments)."""
-	if not academic_term:
-		return 0
-	val = frappe.db.sql(
-		"""
-        SELECT COALESCE(SUM(credits), 0)
-        FROM `tabCourse Enrollment Individual`
-        WHERE program_ce = %s AND academic_term = %s
-          AND docstatus = 1 AND IFNULL(withdrawn, 0) = 0
-          AND IFNULL(course_cancelled, 0) = 0
-        """,
-		(program_enrollment, academic_term),
-	)
-	return flt(val[0][0], 2) if val else 0.0
-
-
-def _credits_text(value):
-	"""Credits are fractional (seminary decisions/123): 3 reads as 3, 1.5 as 1.5."""
-	return f"{flt(value, 2):.2f}".rstrip("0").rstrip(".")
-
-
 def _notify_registrars(award, message):
 	"""Drop a Notification Log to every Registrar so an at-risk award gets a human
 	review (retention never auto-revokes)."""
@@ -472,23 +436,16 @@ def review_scholarship_retention(review_date=None):
 			)
 			or frappe._dict()
 		)
-		reasons = []
-
-		min_credits = flt(crit.retain_min_credits_per_term, 2)
-		if min_credits and term:
-			credits = _term_credits(a.program_enrollment, term)
-			if credits < min_credits:
-				reasons.append(
-					_("Enrolled in {0} credits this term; {1} required.").format(
-						_credits_text(credits), _credits_text(min_credits)
-					)
-				)
-
-		min_gpa = flt(crit.retain_min_gpa)
-		if min_gpa:
-			gpa = flt(frappe.db.get_value("Program Enrollment", a.program_enrollment, "current_gpa"))
-			if gpa < min_gpa:
-				reasons.append(_("GPA {0} below the {1} required.").format(gpa, min_gpa))
+		# Seminary checks the template's thresholds: enrolled credits while the term is
+		# open, earned credits once it closes (seminary decisions/125 §6).
+		reasons = list(
+			check_academic_progress(
+				a.program_enrollment,
+				min_gpa=crit.retain_min_gpa,
+				min_credits_per_term=crit.retain_min_credits_per_term if term else None,
+				academic_term=term,
+			)["reasons"]
+		)
 
 		if hrms_enabled and a.scholarship_type == "Work-Study" and a.employee:
 			emp_status = frappe.db.get_value("Employee", a.employee, "status")
