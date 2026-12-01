@@ -10,7 +10,7 @@
  "idx": 0,
  "is_standard": "Yes",
  "letter_head": null,
- "modified": "2026-05-10 08:38:51.178246",
+ "modified": "2026-11-30 21:28:26.532223",
  "modified_by": "Administrator",
  "module": "Oikonomos",
  "name": "Student PE total balance",
@@ -21,12 +21,6 @@
  "report_name": "Student PE total balance",
  "report_type": "Query Report",
  "roles": [
-  {
-   "role": "Student"
-  },
-  {
-   "role": "Instructor"
-  },
   {
    "role": "Program Chair"
   },

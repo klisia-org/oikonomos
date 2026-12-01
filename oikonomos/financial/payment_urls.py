@@ -133,25 +133,59 @@ def _create_application_payment_url(invoice_name, settings):
 	return pr.get_payment_url()
 
 
-def invoice_payment_url(invoice_name):
-	"""Create a Payment Request for a Sales Invoice and return the payment URL.
-	Students can only request payment for their own invoices (validated via
-	custom_student on the Sales Invoice)."""
+def _payable_invoice(invoice_name):
+	"""The Sales Invoice the caller may ask a payment link for, loaded.
+
+	Students and alumni get only their own (the Sales Invoice has_permission
+	hook scopes the row to their linked Student); everyone else needs read on
+	the invoice itself, so a Desk user outside accounting is refused before the
+	invoice's open Payment Requests are touched. Guests fail the same check."""
 	from oikonomos.financial.sales_invoice_permissions import (
 		_current_student,
 		_should_restrict,
 	)
 
+	ref_doc = frappe.get_doc("Sales Invoice", invoice_name)
 	if _should_restrict(frappe.session.user):
 		student = _current_student(frappe.session.user)
-		invoice_student = frappe.db.get_value("Sales Invoice", invoice_name, "custom_student")
-		if not student or invoice_student != student:
-			frappe.throw(_("You do not have permission to pay this invoice."))
+		if not student or ref_doc.get("custom_student") != student:
+			frappe.throw(_("You do not have permission to pay this invoice."), frappe.PermissionError)
+	ref_doc.check_permission("read")
+	return ref_doc
+
+
+def _payer_email(ref_doc):
+	"""Who the payment link is for: the invoiced student's user, else the
+	invoice's contact e-mail, else the customer's primary e-mail, else whoever
+	is asking. The invoice's owner is the staff member who raised it, not the
+	payer."""
+	if ref_doc.get("custom_student"):
+		user = frappe.db.get_value("Student", ref_doc.custom_student, "user")
+		if user:
+			return user
+	return (
+		ref_doc.get("contact_email")
+		or frappe.db.get_value("Customer", ref_doc.customer, "email_id")
+		or frappe.session.user
+	)
+
+
+def invoice_payment_url(invoice_name):
+	"""Create a Payment Request for a Sales Invoice and return the payment URL.
+	The caller must be allowed to read the invoice (students and alumni: only
+	their own, via custom_student on the Sales Invoice)."""
+	ref_doc = _payable_invoice(invoice_name)
 
 	settings = frappe.get_single("Seminary Settings")
 	if not settings.portal_payment_enable or not settings.payment_gateway:
 		frappe.throw(_("Online payments are not enabled. Please contact the administration."))
 
+	pr = _create_invoice_payment_request(ref_doc, settings)
+	return {"payment_url": pr.get_payment_url()}
+
+
+def _create_invoice_payment_request(ref_doc, settings):
+	"""Cancel the invoice's unpaid Payment Requests and submit a fresh one."""
 	gateway_account = frappe.db.get_value(
 		"Payment Gateway Account",
 		{"payment_gateway": settings.payment_gateway},
@@ -166,7 +200,6 @@ def invoice_payment_url(invoice_name):
 		get_gateway_details,
 	)
 
-	ref_doc = frappe.get_doc("Sales Invoice", invoice_name)
 	gateway = (
 		get_gateway_details(
 			frappe._dict(
@@ -185,7 +218,7 @@ def invoice_payment_url(invoice_name):
 
 	# Cancel any incomplete Payment Requests (submitted but not paid),
 	# following the webshop pattern for re-payment attempts.
-	cancel_old_payment_requests("Sales Invoice", invoice_name)
+	cancel_old_payment_requests("Sales Invoice", ref_doc.name)
 
 	pr = frappe.new_doc("Payment Request")
 	pr.update(
@@ -197,11 +230,11 @@ def invoice_payment_url(invoice_name):
 			"payment_request_type": "Inward",
 			"currency": ref_doc.currency,
 			"grand_total": grand_total,
-			"email_to": ref_doc.owner,
-			"subject": _("Payment Request for {0}").format(invoice_name),
+			"email_to": _payer_email(ref_doc),
+			"subject": _("Payment Request for {0}").format(ref_doc.name),
 			"message": gateway.get("message") or "",
 			"reference_doctype": "Sales Invoice",
-			"reference_name": invoice_name,
+			"reference_name": ref_doc.name,
 			"company": ref_doc.company,
 			"party_type": "Customer",
 			"party": ref_doc.customer,
@@ -210,8 +243,7 @@ def invoice_payment_url(invoice_name):
 	)
 	pr.insert(ignore_permissions=True)
 	pr.submit()
-
-	return {"payment_url": pr.get_payment_url()}
+	return pr
 
 
 def student_balance_payment_url():

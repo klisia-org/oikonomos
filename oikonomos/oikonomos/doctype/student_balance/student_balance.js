@@ -39,7 +39,7 @@ function refresh_from_invoices(frm) {
 		),
 		() => {
 			frappe.call({
-				method: "seminary.seminary.doctype.student_balance.student_balance.refresh_from_sales_invoices",
+				method: "oikonomos.oikonomos.doctype.student_balance.student_balance.refresh_from_sales_invoices",
 				args: { student_balance: frm.doc.name },
 				freeze: true,
 				freeze_message: __("Refreshing..."),
@@ -99,7 +99,7 @@ function show_payment_dialog(frm, prefill_amount, is_full) {
 
 function record_payment(frm, amount, mode_of_payment) {
 	frappe.call({
-		method: "seminary.seminary.doctype.student_balance.student_balance.record_payment",
+		method: "oikonomos.oikonomos.doctype.student_balance.student_balance.record_payment",
 		args: {
 			student_balance: frm.doc.name,
 			amount: amount,

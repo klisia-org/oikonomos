@@ -56,14 +56,6 @@
    {
     "action": "Submit",
     "allow_self_approval": 1,
-    "allowed": "Student",
-    "condition": null,
-    "next_state": "Submitted",
-    "state": "Draft"
-   },
-   {
-    "action": "Submit",
-    "allow_self_approval": 1,
     "allowed": "Registrar",
     "condition": null,
     "next_state": "Submitted",
