@@ -404,26 +404,25 @@ scheduler_events = {
 # User Data Protection
 # --------------------
 
-# user_data_fields = [
-# 	{
-# 		"doctype": "{doctype_1}",
-# 		"filter_by": "{filter_by}",
-# 		"redact_fields": ["{field_1}", "{field_2}"],
-# 		"partial": 1,
-# 	},
-# 	{
-# 		"doctype": "{doctype_2}",
-# 		"filter_by": "{filter_by}",
-# 		"partial": 1,
-# 	},
-# 	{
-# 		"doctype": "{doctype_3}",
-# 		"strict": False,
-# 	},
-# 	{
-# 		"doctype": "{doctype_4}"
-# 	}
-# ]
+# Frappe's personal-data download and deletion requests cover a student's own
+# billing records. These doctypes hold no e-mail, so `filter_by` follows the
+# Student link to Student.user. Every entry keeps `redact_fields` and never sets
+# `partial`: Frappe's partial pass is raw SQL on `filter_by` as a column, which a
+# link path is not. Student Balance and the payer rows (pgm_enroll_payers) are
+# left out: they hold only links and amounts, no personal text, and are kept as
+# financial records; payer identity lives on the ERPNext Customer.
+user_data_fields = [
+	{
+		"doctype": "Scholarship Award",
+		"filter_by": "student.user",
+		"redact_fields": ["student_name", "retention_note", "student_comment"],
+	},
+	{
+		"doctype": "Payers Fee Category PE",
+		"filter_by": "stu_link.user",
+		"redact_fields": ["pf_student", "change_reason"],
+	},
+]
 
 # Authentication and authorization
 # --------------------------------
