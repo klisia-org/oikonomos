@@ -34,7 +34,7 @@
     <tbody>
         {% for invoice in invoices %}
         <tr>
-            <td style="padding: 10px;"><a href="{{ invoice.url }}">{{ invoice.name }}</a></td>
+            <td style="padding: 10px;"><a href="{{ invoice.url }}" target="_blank" rel="noopener">{{ invoice.name }}</a></td>
             <td style="padding: 10px;">{{ invoice.customer }}</td>
             <td style="padding: 10px;">{{ invoice.posting_date }}</td>
             <td style="padding: 10px;">{{ invoice.total }}</td>

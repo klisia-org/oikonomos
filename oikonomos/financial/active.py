@@ -11,7 +11,11 @@ another app is active they do nothing, and it bills instead.
 
 Handlers on oikonomos's own documents (Sales Invoice, Payment Entry) and on
 payroll stay unguarded: they only fire on oikonomos documents, so settling an
-invoice raised before a change of app still works.
+invoice raised before a change of app still works. The ones that move a course
+enrollment, graduation request, transcript request or applicant run inside
+seminary's `settling_as("oikonomos")`, so seminary reads oikonomos's invoices
+for them even when another app is active (decision 049 §1, found in
+implementation 2026-12-03).
 
 The wrapped functions keep their own names and behaviour for direct callers
 (backfills, demo data, tests).
@@ -39,6 +43,18 @@ def _only_when_active(path: str):
 	return handler
 
 
+def _settling(path: str):
+	def handler(*args, **kwargs):
+		from seminary.seminary.financial.backend import settling_as
+
+		with settling_as("oikonomos"):
+			return frappe.get_attr(path)(*args, **kwargs)
+
+	handler.__name__ = path.rsplit(".", 1)[1]
+	handler.__doc__ = f"{path}, reading oikonomos's invoices whichever app is active."
+	return handler
+
+
 # Academic events that raise or cancel invoices.
 extension_on_submit = _only_when_active("oikonomos.financial.extension.on_submit")
 extension_on_cancel = _only_when_active("oikonomos.financial.extension.on_cancel")
@@ -59,3 +75,16 @@ run_billing_automation = _only_when_active("oikonomos.financial.invoicing.run_bi
 review_scholarship_retention = _only_when_active(
 	"oikonomos.financial.scholarship.review_scholarship_retention"
 )
+
+# A payment or invoice change on an oikonomos invoice moves the academic record
+# it was raised for, active or not.
+cei_on_si_change = _settling("oikonomos.financial.cei_payment.maybe_advance_cei_on_payment")
+cei_on_si_cancel = _settling("oikonomos.financial.cei_payment.maybe_notify_registrar_on_invoice_cancel")
+cei_on_payment_entry_submit = _settling("oikonomos.financial.cei_payment.on_payment_entry_submit")
+cei_on_payment_entry_cancel = _settling("oikonomos.financial.cei_payment.on_payment_entry_cancel")
+graduation_on_si_submit = _settling("oikonomos.financial.graduation.on_si_submit")
+graduation_on_si_update = _settling("oikonomos.financial.graduation.on_si_update_after_submit")
+graduation_on_payment_entry_submit = _settling("oikonomos.financial.graduation.on_payment_entry_submit")
+graduation_on_payment_entry_cancel = _settling("oikonomos.financial.graduation.on_payment_entry_cancel")
+requests_on_si_submit = _settling("oikonomos.financial.requests.on_si_submit")
+requests_on_payment_entry_submit = _settling("oikonomos.financial.requests.on_payment_entry_submit")

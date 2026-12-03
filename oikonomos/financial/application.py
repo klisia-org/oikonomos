@@ -72,12 +72,12 @@ def _generate_application_invoices(applicant_name):
 
 	customer = _ensure_applicant_customer(applicant)
 	customer_group = frappe.db.get_value("Customer", customer, "customer_group")
-	default_price_list = frappe.db.get_value("Customer Group", customer_group, "default_price_list")
+	default_price_list = application_price_list(customer_group)
 	if not default_price_list:
 		frappe.throw(
-			_("Customer Group {0} has no default Price List; cannot price the Application fee.").format(
-				customer_group
-			)
+			_(
+				"Customer Group {0} has no default Price List and Selling Settings has no default Price List; cannot price the Application fee."
+			).format(customer_group)
 		)
 
 	# Seminary decides the discount: a window, a fee code (seminary decisions/113 §4).
@@ -167,6 +167,15 @@ def _generate_application_invoices(applicant_name):
 
 	frappe.logger().info(f"generate_application_invoices({applicant_name}): {counts}")
 	return counts
+
+
+def application_price_list(customer_group):
+	"""ERPNext's own order for a customer's price list: the group's default, else
+	Selling Settings'. ERPNext creates "Individual" with none, so without the
+	fallback the fee was never charged and only the Error Log said so."""
+	return frappe.db.get_value(
+		"Customer Group", customer_group, "default_price_list"
+	) or frappe.db.get_single_value("Selling Settings", "selling_price_list")
 
 
 # -- discounts and waivers (seminary decisions/113) --------------------------------------------

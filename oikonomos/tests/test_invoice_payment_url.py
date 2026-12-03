@@ -97,3 +97,24 @@ class TestStudentBalanceWiring(IntegrationTestCase):
 		self.assertEqual(len(items), 1)
 		self.assertEqual(items[0]["role"], "Student")
 		self.assertNotIn("condition", items[0])
+
+
+class TestGatewayChoice(IntegrationTestCase):
+	"""Portal payments go through ERPNext's Payment Request: a gateway with no
+	payment page cannot take them, one that reads a Payment Request can."""
+
+	def _gateway(self, name, settings):
+		if not frappe.db.exists("Payment Gateway", name):
+			frappe.get_doc(
+				{"doctype": "Payment Gateway", "gateway": name, "gateway_settings": settings}
+			).insert(ignore_permissions=True)
+		return name
+
+	def test_gateways_without_a_payment_page_are_refused(self):
+		from oikonomos.financial.backend import OikonomosFinancialBackend
+
+		backend = OikonomosFinancialBackend()
+		self.assertTrue(backend.payment_gateway_problem(self._gateway("ZZ Mpesa", "Mpesa Settings")))
+		self.assertIsNone(
+			backend.payment_gateway_problem(self._gateway("ZZ Braintree", "Braintree Settings"))
+		)

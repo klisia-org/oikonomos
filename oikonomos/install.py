@@ -24,11 +24,40 @@ def before_install():
 def after_install():
 	setup_erpnext_groups()
 	ensure_custom_fields()
+	keep_billing_app("oikonomos")
 	# Adopting billing on a seminary that already has facilities: mirror them
 	# (no-op while the sync toggle is off).
 	from oikonomos.financial import locations
 
 	locations.backfill()
+
+
+def before_app_install(app_name):
+	"""Another billing app joining this site doesn't take over.
+
+	With Active Billing App empty, seminary's resolver picks the last billing app
+	installed, so installing a second one would switch billing at once, before
+	any opening balances are carried over. Pin the app that bills today; the
+	switch stays a deliberate change in Seminary Settings (decision 049 §1)."""
+	if frappe.get_hooks("seminary_financial_backend", app_name=app_name):
+		from seminary.seminary.financial.backend import active_financial_app
+
+		_pin_billing_app(active_financial_app())
+
+
+def keep_billing_app(installed_app):
+	"""After `installed_app` installs: if another billing app was already here,
+	keep that one active (the same rule as `before_app_install`, from this side)."""
+	from seminary.seminary.financial.backend import registered_financial_backends
+
+	others = [app for app in registered_financial_backends() if app != installed_app]
+	if others:
+		_pin_billing_app(others[-1])
+
+
+def _pin_billing_app(app):
+	if app and not frappe.db.get_single_value("Seminary Settings", "financial_backend"):
+		frappe.db.set_single_value("Seminary Settings", "financial_backend", app)
 
 
 def after_sync():
@@ -272,13 +301,6 @@ SEMINARY_SETTINGS_CUSTOM_FIELDS = {
 			"options": "Customer",
 			"insert_after": "scholarship_cc",
 			"description": "This customer will be used in all Sales Invoices of Scholarships.",
-		},
-		{
-			"fieldname": "payment_gateway",
-			"fieldtype": "Link",
-			"label": "Payment Gateway",
-			"options": "Payment Gateway",
-			"insert_after": "section_break_fxlm",
 		},
 	],
 }

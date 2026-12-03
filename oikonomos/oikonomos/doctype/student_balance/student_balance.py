@@ -269,6 +269,9 @@ class StudentBalance(Document):
 		pe.setup_party_account_field()
 		pe.set_missing_values()
 		pe.set_missing_ref_details()
+		# The caller refreshes this balance itself; the Payment Entry hook must not
+		# save it underneath (refresh_balance_on_payment_entry).
+		pe.flags.from_student_balance = True
 		pe.insert(ignore_permissions=True)
 		pe.submit()
 
@@ -520,6 +523,38 @@ def refresh_balance_on_invoice_update(doc, method=None):
 			)
 
 	sb.refresh_outstanding()
+
+
+def refresh_balance_on_payment_entry(doc, method=None):
+	"""Hook: Payment Entry on_submit / on_cancel — refresh the open balances that
+	list the invoices it pays.
+
+	A payment entered outside the Student Balance (the Payment Entry form,
+	Payment Reconciliation, an invoice's own payment link) changes the invoices'
+	outstanding with db.set_value, which no Sales Invoice hook sees, so the
+	balance went stale until someone clicked Refresh from Sales Invoices."""
+	if doc.flags.get("from_student_balance"):
+		return
+	invoices = list(
+		{
+			ref.reference_name
+			for ref in doc.get("references") or []
+			if ref.reference_doctype == "Sales Invoice" and ref.reference_name
+		}
+	)
+	if not invoices:
+		return
+	balances = frappe.get_all(
+		"Student Balance Invoice",
+		filters={"parenttype": "Student Balance", "sales_invoice": ("in", invoices)},
+		pluck="parent",
+		distinct=True,
+	)
+	for name in balances:
+		if frappe.db.get_value("Student Balance", name, "is_open"):
+			sb = frappe.get_doc("Student Balance", name)
+			sb.flags.ignore_permissions = True
+			sb.refresh_outstanding()
 
 
 def remove_cancelled_invoice_from_balance(doc, method=None):

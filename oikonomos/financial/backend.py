@@ -101,6 +101,15 @@ class OikonomosFinancialBackend(FinancialBackend):
 
 		return application_payment_url(applicant_name)
 
+	def payment_gateway_problem(self, gateway: str) -> str | None:
+		"""Portal payments go through ERPNext's Payment Request, which every
+		gateway with a payment page can settle; M-Pesa and Paymob have none."""
+		if "payments" not in frappe.get_installed_apps():
+			return _("Online payments need the Payments app on this site.")
+		from payments.utils import capabilities
+
+		return capabilities.problem(gateway, "Payment Request")
+
 	def application_fee_outstanding(self, applicant_name: str) -> bool:
 		return bool(
 			frappe.db.sql(

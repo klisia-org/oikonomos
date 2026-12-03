@@ -1,5 +1,11 @@
+from urllib.parse import urlencode
+
 import frappe
 from frappe import _
+
+# The PDF the portal's Fees page opens for an ERPNext invoice; a student has print
+# access to their own invoices, but not to the Desk form.
+PRINT_FORMAT = "Seminary Sales Invoice"
 
 no_cache = 1
 
@@ -28,9 +34,14 @@ def get_context(context):
 		fields=["scholarship"],
 	)
 	context.scholarship = scholarships[0]["scholarship"] if scholarships else _("You have no scholarship")
+	# Only the student's own share, as on the Fees page and the Student Balance: a
+	# church or sponsor's invoices for this student belong to that payer.
+	customer = frappe.db.get_value("Student", context.student, "customer")
+	if not customer:
+		return
 	context.invoices = frappe.get_all(
 		"Sales Invoice",
-		filters={"custom_student": context.student, "docstatus": 1},
+		filters={"custom_student": context.student, "customer": customer, "docstatus": 1},
 		fields=[
 			"name",
 			"customer",
@@ -41,7 +52,9 @@ def get_context(context):
 		],
 	)
 	for invoice in context.invoices:
-		invoice["url"] = "/app/sales-invoice/" + invoice["name"]
+		invoice["url"] = "/api/method/frappe.utils.print_format.download_pdf?" + urlencode(
+			{"doctype": "Sales Invoice", "name": invoice["name"], "print_format": PRINT_FORMAT}
+		)
 		invoice["customer"] = frappe.get_value("Customer", invoice["customer"], "customer_name")
 		invoice["posting_date"] = frappe.utils.formatdate(invoice["posting_date"])
 		invoice["status"] = _("Paid") if invoice["status"] == "Paid" else _("Unpaid")

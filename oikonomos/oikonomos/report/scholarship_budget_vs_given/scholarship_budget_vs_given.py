@@ -20,7 +20,8 @@ center and broken down by the Budget's distribution **periods**:
 
 import frappe
 from frappe import _
-from seminary.seminary.scholarship import (
+
+from oikonomos.financial.scholarship import (
 	_current_fiscal_year,
 	_given_on_cost_center,
 	_pending_requests_value,
