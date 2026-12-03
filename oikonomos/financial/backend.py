@@ -184,6 +184,16 @@ class OikonomosFinancialBackend(FinancialBackend):
 				update_modified=False,
 			)
 
+	def record_third_party_payment(self, student, amount, posting_date, source, reference, memo=None):
+		from oikonomos.financial.third_party import record_third_party_payment
+
+		return record_third_party_payment(student, amount, posting_date, source, reference, memo)
+
+	def cancel_third_party_payment(self, name):
+		from oikonomos.financial.third_party import cancel_third_party_payment
+
+		return cancel_third_party_payment(name)
+
 	def company_country(self) -> str | None:
 		company = frappe.db.get_single_value("Seminary Settings", "company")
 		if company:

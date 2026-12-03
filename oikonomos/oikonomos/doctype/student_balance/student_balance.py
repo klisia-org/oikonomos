@@ -149,8 +149,17 @@ class StudentBalance(Document):
 
 		return "/seminary/fees?payment=success"
 
-	def create_payment_entry(self, payment_account=None, amount=None, mode_of_payment=None):
-		"""Create a Payment Entry allocating across child invoices by due date."""
+	def create_payment_entry(
+		self,
+		payment_account=None,
+		amount=None,
+		mode_of_payment=None,
+		reference_no=None,
+		remarks=None,
+		posting_date=None,
+	):
+		"""Create a Payment Entry allocating across child invoices by due date. Whatever is left
+		after the invoices stays unallocated on the Payment Entry, as an advance."""
 		from erpnext.accounts.party import get_party_account
 
 		if not amount:
@@ -199,9 +208,10 @@ class StudentBalance(Document):
 				"paid_amount": amount,
 				"received_amount": amount,
 				"mode_of_payment": mode_of_payment,
-				"reference_no": self.name,
-				"reference_date": nowdate(),
-				"remarks": _("Payment against Student Balance {0}").format(self.name),
+				"posting_date": posting_date or nowdate(),
+				"reference_no": reference_no or self.name,
+				"reference_date": posting_date or nowdate(),
+				"remarks": remarks or _("Payment against Student Balance {0}").format(self.name),
 			}
 		)
 
