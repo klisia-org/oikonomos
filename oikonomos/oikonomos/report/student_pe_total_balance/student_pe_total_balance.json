@@ -10,13 +10,13 @@
  "idx": 0,
  "is_standard": "Yes",
  "letter_head": null,
- "modified": "2026-11-30 21:28:26.532223",
+ "modified": "2026-12-03 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Oikonomos",
  "name": "Student PE total balance",
  "owner": "mmelo@klisia.org",
  "prepared_report": 0,
- "query": "select customer as \"Customer:Link/Customer:100\", customer_group, name as \"Invoice:Link/Sales Invoice:100\", grand_total as \"Grand Total\", net_total as \"Net Total\", paid_amount as Paid, outstanding_amount as \"Outstanding Amount\", due_date as \"Due Date:date:100\", selling_price_list, status, student \nfrom `tabSales Invoice` \norder by student, name",
+ "query": "select customer as \"Customer:Link/Customer:100\", customer_group, name as \"Invoice:Link/Sales Invoice:100\", grand_total as \"Grand Total\", net_total as \"Net Total\", paid_amount as Paid, outstanding_amount as \"Outstanding Amount\", due_date as \"Due Date:date:100\", selling_price_list, status, custom_student as \"Student:Link/Student:120\" \nfrom `tabSales Invoice` \nwhere docstatus = 1 and ifnull(custom_student, '') != '' \norder by custom_student, name",
  "ref_doctype": "Student",
  "report_name": "Student PE total balance",
  "report_type": "Query Report",
@@ -26,6 +26,15 @@
   },
   {
    "role": "Registrar"
+  },
+  {
+   "role": "Seminary Manager"
+  },
+  {
+   "role": "Accounts User"
+  },
+  {
+   "role": "Accounts Manager"
   }
  ],
  "timeout": 0

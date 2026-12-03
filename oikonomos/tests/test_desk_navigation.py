@@ -45,6 +45,12 @@ class UnitTestDeskNavigation(UnitTestCase):
 			"DocType": _names("DocType", "doctype"),
 			"Report": _names("Report", "report"),
 			"Workspace": _names("Workspace", "workspace"),
+			"Page": {
+				doc["page_name"]
+				for app in OWNERS
+				for path in (APPS / app).glob("**/page/*/*.json")
+				if (doc := _load(path)).get("doctype") == "Page"
+			},
 		}
 		for path in (PACKAGE / "oikonomos" / "sidebar").glob("*/*.json"):
 			for item in _load(path)["items"]:

@@ -141,7 +141,8 @@ before_uninstall = "oikonomos.install.before_uninstall"
 # To set up dependencies/integrations with other apps
 # Name of the app being installed is passed as an argument
 
-# before_app_install = "oikonomos.utils.before_app_install"
+# Another billing app installed beside oikonomos doesn't take over billing.
+before_app_install = "oikonomos.install.before_app_install"
 # after_app_install = "oikonomos.utils.after_app_install"
 
 # Integration Cleanup
@@ -237,18 +238,18 @@ doc_events = {
 	"Sales Invoice": {
 		"on_submit": [
 			"oikonomos.oikonomos.doctype.student_balance.student_balance.add_invoice_to_student_balance",
-			"oikonomos.financial.cei_payment.maybe_advance_cei_on_payment",
-			"oikonomos.financial.graduation.on_si_submit",
-			"oikonomos.financial.requests.on_si_submit",
+			"oikonomos.financial.active.cei_on_si_change",
+			"oikonomos.financial.active.graduation_on_si_submit",
+			"oikonomos.financial.active.requests_on_si_submit",
 		],
 		"on_update_after_submit": [
 			"oikonomos.oikonomos.doctype.student_balance.student_balance.refresh_balance_on_invoice_update",
-			"oikonomos.financial.cei_payment.maybe_advance_cei_on_payment",
-			"oikonomos.financial.graduation.on_si_update_after_submit",
+			"oikonomos.financial.active.cei_on_si_change",
+			"oikonomos.financial.active.graduation_on_si_update",
 		],
 		"on_cancel": [
 			"oikonomos.oikonomos.doctype.student_balance.student_balance.remove_cancelled_invoice_from_balance",
-			"oikonomos.financial.cei_payment.maybe_notify_registrar_on_invoice_cancel",
+			"oikonomos.financial.active.cei_on_si_cancel",
 		],
 	},
 	# Payment Entry posting is what actually moves outstanding_amount (ERPNext uses
@@ -256,13 +257,15 @@ doc_events = {
 	# advancement hooks here directly.
 	"Payment Entry": {
 		"on_submit": [
-			"oikonomos.financial.cei_payment.on_payment_entry_submit",
-			"oikonomos.financial.graduation.on_payment_entry_submit",
-			"oikonomos.financial.requests.on_payment_entry_submit",
+			"oikonomos.oikonomos.doctype.student_balance.student_balance.refresh_balance_on_payment_entry",
+			"oikonomos.financial.active.cei_on_payment_entry_submit",
+			"oikonomos.financial.active.graduation_on_payment_entry_submit",
+			"oikonomos.financial.active.requests_on_payment_entry_submit",
 		],
 		"on_cancel": [
-			"oikonomos.financial.cei_payment.on_payment_entry_cancel",
-			"oikonomos.financial.graduation.on_payment_entry_cancel",
+			"oikonomos.oikonomos.doctype.student_balance.student_balance.refresh_balance_on_payment_entry",
+			"oikonomos.financial.active.cei_on_payment_entry_cancel",
+			"oikonomos.financial.active.graduation_on_payment_entry_cancel",
 		],
 	},
 	# Instructor payroll (Salary Slip + Instructor Log Payment, relocated from

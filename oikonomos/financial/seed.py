@@ -77,7 +77,9 @@ def _seed_fee_categories():
 			continue
 		if not frappe.db.exists("Item", item):
 			continue
-		frappe.get_doc(
+		# Submitted, as billing needs: Program Enrollment, term and application
+		# billing skip a draft Fee Category, so a draft starter fee was never charged.
+		fee = frappe.get_doc(
 			{
 				"doctype": "Fee Category",
 				"category_name": category_name,
@@ -88,7 +90,9 @@ def _seed_fee_categories():
 				"is_credit": is_credit,
 				"payment_term_template": (payment_term_template if has_payment_term else None),
 			}
-		).insert(ignore_permissions=True)
+		)
+		fee.insert(ignore_permissions=True)
+		fee.submit()
 
 
 def _resolve_company_context():

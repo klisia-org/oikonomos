@@ -464,7 +464,9 @@ def review_scholarship_retention(review_date=None):
 def _apply_retention_result(award_row, reasons, review_date):
 	note = " ".join(reasons)
 	if reasons:
-		if award_row.retention_status != "At Risk":
+		# A registrar's 'Under Review' stands: re-flagging it 'At Risk' every day undid their
+		# call and notified them again.
+		if award_row.retention_status not in ("At Risk", "Under Review"):
 			frappe.db.set_value(
 				"Scholarship Award",
 				award_row.name,

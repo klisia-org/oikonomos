@@ -1,7 +1,7 @@
 {
  "app": "oikonomos",
  "charts": [],
- "content": "[{\"id\": \"Frd4nW0iIN\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\">Student Billing</span>\", \"col\": 12}}, {\"id\": \"T5DezzUsOU\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Students at Scholarship Risk\", \"col\": 4}}, {\"id\": \"CieR7l7AVH\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Student Balance\", \"col\": 4}}, {\"id\": \"8idAHH179Q\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Program Fees\", \"col\": 4}}, {\"id\": \"JcmDPOrx1h\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Scholarships\", \"col\": 4}}, {\"id\": \"SIEmKka27Z\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"CEI Marked Paid Without Payment\", \"col\": 4}}, {\"id\": \"7mfi_twOtP\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"g8ThiorDdb\", \"type\": \"card\", \"data\": {\"card_name\": \"Fee Setup\", \"col\": 4}}, {\"id\": \"qQU60ZUuj4\", \"type\": \"card\", \"data\": {\"card_name\": \"Scholarships\", \"col\": 4}}, {\"id\": \"ynUIGDidNO\", \"type\": \"card\", \"data\": {\"card_name\": \"Balances and Audit\", \"col\": 4}}, {\"id\": \"pjoLSI_zTw\", \"type\": \"card\", \"data\": {\"card_name\": \"Instructor Pay\", \"col\": 4}}]",
+ "content": "[{\"id\": \"Frd4nW0iIN\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\">Student Billing</span>\", \"col\": 12}}, {\"id\": \"oikNcOutBal\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Outstanding Student Balance\", \"col\": 4}}, {\"id\": \"oikNcActSch\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Active Scholarships\", \"col\": 4}}, {\"id\": \"oikNcCeiPaid\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"CEIs Marked Paid Without Payment\", \"col\": 4}}, {\"id\": \"T5DezzUsOU\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Students at Scholarship Risk\", \"col\": 4}}, {\"id\": \"CieR7l7AVH\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Student Balance\", \"col\": 4}}, {\"id\": \"8idAHH179Q\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Program Fees\", \"col\": 4}}, {\"id\": \"JcmDPOrx1h\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Scholarships\", \"col\": 4}}, {\"id\": \"SIEmKka27Z\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"CEI Marked Paid Without Payment\", \"col\": 4}}, {\"id\": \"7mfi_twOtP\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"g8ThiorDdb\", \"type\": \"card\", \"data\": {\"card_name\": \"Fee Setup\", \"col\": 4}}, {\"id\": \"qQU60ZUuj4\", \"type\": \"card\", \"data\": {\"card_name\": \"Scholarships\", \"col\": 4}}, {\"id\": \"ynUIGDidNO\", \"type\": \"card\", \"data\": {\"card_name\": \"Balances and Audit\", \"col\": 4}}, {\"id\": \"pjoLSI_zTw\", \"type\": \"card\", \"data\": {\"card_name\": \"Instructor Pay\", \"col\": 4}}]",
  "creation": "2026-09-13 12:00:00.000000",
  "custom_blocks": [],
  "docstatus": 0,
@@ -19,7 +19,7 @@
    "hidden": 0,
    "is_query_report": 0,
    "label": "Fee Setup",
-   "link_count": 4,
+   "link_count": 5,
    "link_type": "DocType",
    "onboard": 0,
    "type": "Card Break"
@@ -61,6 +61,16 @@
    "link_count": 0,
    "link_to": "Payers Fee Category PE",
    "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Program Pricing",
+   "link_count": 0,
+   "link_to": "program-pricing",
+   "link_type": "Page",
    "onboard": 0,
    "type": "Link"
   },
@@ -209,11 +219,24 @@
    "type": "Link"
   }
  ],
- "modified": "2026-09-26 12:00:00.000000",
+ "modified": "2026-12-03 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Oikonomos",
  "name": "Student Billing",
- "number_cards": [],
+ "number_cards": [
+  {
+   "label": "Outstanding Student Balance",
+   "number_card_name": "Outstanding Student Balance"
+  },
+  {
+   "label": "Active Scholarships",
+   "number_card_name": "Active Scholarships"
+  },
+  {
+   "label": "CEIs Marked Paid Without Payment",
+   "number_card_name": "CEIs Marked Paid Without Payment"
+  }
+ ],
  "owner": "Administrator",
  "parent_page": "Seminary",
  "public": 1,

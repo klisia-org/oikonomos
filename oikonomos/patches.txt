@@ -9,3 +9,5 @@ oikonomos.patches.reown_relocated_reports
 oikonomos.patches.reown_program_pricing_page
 # Relocated from seminary (purely-oikonomos Customer<->Person backfill).
 oikonomos.patches.link_customers_to_persons
+# Seminary Settings payment_gateway is seminary's own field now.
+oikonomos.patches.drop_payment_gateway_custom_field
