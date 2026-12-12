@@ -128,6 +128,8 @@ after_migrate = "oikonomos.install.after_migrate"
 
 # payments: accounts staff are told about, and fix, a payment the site failed to record
 unrecorded_payment_roles = ["Accounts Manager"]
+# payments: Stripe payouts, booked as transfers from the Stripe balance (aretenic 049b)
+payment_gateway_disbursement = ["oikonomos.financial.stripe_payouts.on_disbursement"]
 before_uninstall = "oikonomos.install.before_uninstall"
 
 # Uninstallation
@@ -337,6 +339,8 @@ scheduler_events = {
 		"oikonomos.financial.active.run_billing_automation",
 		# Scholarship retention review (relocated from seminary tasks.daily).
 		"oikonomos.financial.active.review_scholarship_retention",
+		# Stripe payouts booked here: reconciled once the bank says so (aretenic 049b).
+		"oikonomos.financial.stripe_payouts.refresh_reconciled",
 	],
 }
 
