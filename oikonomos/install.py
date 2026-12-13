@@ -302,6 +302,14 @@ SEMINARY_SETTINGS_CUSTOM_FIELDS = {
 			"insert_after": "scholarship_cc",
 			"description": "This customer will be used in all Sales Invoices of Scholarships.",
 		},
+		{
+			"fieldname": "processor_fee_account",
+			"fieldtype": "Link",
+			"label": "Processor Fees Account",
+			"options": "Account",
+			"insert_after": "scholarship_cust",
+			"description": "Expense account for the fees Stripe takes, booked with each Stripe payout.",
+		},
 	],
 }
 
